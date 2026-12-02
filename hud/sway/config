@@ -1,0 +1,41 @@
+# Star OS Sway Config (Debian Trixie Live ISO — Low-RAM Intel iGPU)
+set $mod Mod4
+set $term kitty
+set $menu wofi --show drun
+
+# Boss identity
+exec export STAR_BOSS=Diwakar
+
+# Pure C telemetry + Star HUD backend + Firefox HUD launch
+exec /usr/local/bin/star-telem > "$XDG_RUNTIME_DIR/star-telem.jsonl"
+exec python3 /opt/star-os/hud/star-hud/star_hud_server.py
+exec sh -c 'sleep 2 && firefox-esr http://127.0.0.1:7777'
+
+# Cyan / Obsidian Theme (#050A0E / #00F0FF / #0077FF)
+output * bg #050A0E solid_color
+default_border pixel 2
+client.focused          #00F0FF #050A0E #00F0FF #0077FF #00F0FF
+client.unfocused        #0A141D #050A0E #13293D #0A141D #0A141D
+
+gaps inner 4
+gaps outer 6
+
+# Keybindings
+bindsym $mod+Return exec $term
+bindsym $mod+d exec $menu
+bindsym $mod+h exec firefox-esr http://127.0.0.1:7777
+bindsym $mod+a exec /opt/star-os/hud/star-launcher.sh
+bindsym $mod+b exec firefox-esr
+bindsym $mod+t exec /opt/star-os/browser/star-tor-toggle.sh
+bindsym $mod+j exec kitty -e python3 /opt/star-os/jarvis/jarvis_core.py
+bindsym $mod+q kill
+bindsym $mod+f fullscreen toggle
+bindsym $mod+v floating toggle
+
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+
+bar {
+    swaybar_command waybar
+}

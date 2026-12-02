@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>STAR OS // TACTICAL HUD</title>
+<style>
+  :root {
+    --bg: #050A0E;
+    --panel: rgba(8, 18, 28, 0.82);
+    --cyan: #00F0FF;
+    --blue: #0077FF;
+    --amber: #FFB000;
+    --red: #FF2A2A;
+    --dim: rgba(0, 240, 255, 0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--cyan);
+    font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+    height: 100vh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: 46px 1fr 44px;
+    gap: 8px;
+    padding: 8px;
+    user-select: none;
+  }
+
+  .chamfer {
+    background: var(--panel);
+    border: 1px solid var(--dim);
+    box-shadow: inset 0 0 18px rgba(0, 240, 255, 0.06);
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    padding: 10px 12px;
+  }
+
+  /* Top Dock */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+  }
+  .brand { font-weight: 700; letter-spacing: 2px; font-size: 14px; }
+  .brand span { color: var(--amber); }
+  .nav-tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    background: rgba(0, 119, 255, 0.14);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    transition: background 0.15s;
+  }
+  .tab-btn:hover { background: rgba(0, 240, 255, 0.25); }
+  .status-pills { display: flex; gap: 10px; font-size: 11px; }
+  .pill { padding: 3px 8px; border: 1px solid var(--dim); }
+  .pill.ok { color: var(--cyan); }
+  .pill.warn { color: var(--amber); border-color: var(--amber); }
+
+  /* Main 3-Column Tactical Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 310px 1fr 330px;
+    gap: 10px;
+    min-height: 0;
+  }
+  .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .panel-title {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--blue);
+    border-bottom: 1px solid var(--dim);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Bars & Gauges */
+  .metric-row { margin-bottom: 8px; font-size: 12px; }
+  .metric-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .bar-bg { height: 7px; background: rgba(0, 240, 255, 0.1); }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--cyan)); transition: width 0.4s; }
+
+  /* Center Arc Reactor Core */
+  .core-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .reactor-wrap {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+  }
+  .r1 {
+    width: 280px; height: 280px;
+    border-top-color: var(--cyan);
+    border-bottom-color: var(--blue);
+    animation: spin 16s linear infinite;
+  }
+  .r2 {
+    width: 225px; height: 225px;
+    border-left-color: var(--amber);
+    border-right-color: var(--cyan);
+    border-style: dashed;
+    animation: spin-rev 10s linear infinite;
+  }
+  .r3 {
+    width: 165px; height: 165px;
+    border-top-color: var(--cyan);
+    border-right-color: var(--cyan);
+    animation: spin 6s linear infinite;
+  }
+  .core-readout {
+    text-align: center;
+    z-index: 2;
+  }
+  .core-readout .pct { font-size: 34px; font-weight: 700; text-shadow: 0 0 12px var(--cyan); }
+  .core-readout .sub { font-size: 11px; color: var(--amber); letter-spacing: 2px; }
+
+  .quick-ring {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* Right Panel Clock & Waveform */
+  .clock-box { text-align: right; }
+  .clock-time { font-size: 34px; font-weight: 700; letter-spacing: 2px; }
+  .clock-date { font-size: 12px; color: var(--amber); }
+  canvas { width: 100%; height: 95px; display: block; }
+
+  .sock-list { font-size: 11px; line-height: 1.6; color: #9eefff; }
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 11px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spin-rev { to { transform: rotate(-360deg); } }
+</style>
+</head>
+<body>
+
+  <header class="chamfer topbar">
+    <div class="brand">STAR OS // <span>BOSS: DIWAKAR</span></div>
+    <div class="nav-tabs">
+      <button class="tab-btn" onclick="trigger('terminal')">TERMINAL</button>
+      <button class="tab-btn" onclick="trigger('arsenal')">ARSENAL</button>
+      <button class="tab-btn" onclick="trigger('browser')">BROWSER</button>
+      <button class="tab-btn" onclick="trigger('tor')">TOR ROUTE</button>
+      <button class="tab-btn" onclick="trigger('jarvis')">JARVIS AI</button>
+    </div>
+    <div class="status-pills">
+      <div class="pill ok">NFTABLES: DROP</div>
+      <div class="pill ok">MAC: SPOOFED</div>
+      <div class="pill warn">TOR: STANDBY</div>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- Left Column -->
+    <section class="col">
+      <div class="chamfer">
+        <div class="panel-title"><span>HARDWARE TELEMETRY</span><span>/PROC+/SYS</span></div>
+        <div class="metric-row">
+          <div class="metric-head"><span>CPU LOAD</span><span id="cpu-val">0.0%</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="cpu-bar" style="width:0%"></div></div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-head"><span>MEMORY</span><span id="ram-val">0 / 0 MB</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="ram-bar" style="width:0%"></div></div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-head"><span>CORE TEMP</span><span id="temp-val">0.0 °C</span></div>
+          <div class="bar-bg"><div class="bar-fill" id="temp-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="chamfer" style="flex:1">
+        <div class="panel-title"><span>NETWORK & SOCKETS</span><span>LIVE</span></div>
+        <div class="sock-list">
+          <div>ACTIVE TCP SOCKETS: <strong id="sock-val">0</strong></div>
+          <div>RX THROUGHPUT: <strong id="rx-val">0 KB/s</strong></div>
+          <div>TX THROUGHPUT: <strong id="tx-val">0 KB/s</strong></div>
+          <div style="margin-top:10px;color:var(--amber)">DNS: QUAD9 DoH (TRR3)</div>
+          <div>KERNEL: ASLR=2 | KPTR=2</div>
+          <div>ADMIN: DIWAKAR [LOCKED]</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Reactor Stage -->
+    <section class="chamfer core-stage">
+      <div class="reactor-wrap">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="ring r3"></div>
+        <div class="core-readout">
+          <div class="pct" id="core-cpu">0%</div>
+          <div class="sub">STAR CORE</div>
+        </div>
+      </div>
+      <div class="quick-ring">
+        <button class="tab-btn" onclick="trigger('jarvis')">ASK JARVIS [SUPER+J]</button>
+        <button class="tab-btn" onclick="trigger('arsenal')">OPEN ARSENAL [SUPER+A]</button>
+      </div>
+    </section>
+
+    <!-- Right Column -->
+    <section class="col">
+      <div class="chamfer clock-box">
+        <div class="panel-title"><span>SYSTEM CHRONO</span><span>LOCAL</span></div>
+        <div class="clock-time" id="clock-time">00:00:00</div>
+        <div class="clock-date" id="clock-date">---</div>
+      </div>
+
+      <div class="chamfer">
+        <div class="panel-title"><span>TRAFFIC WAVEFORM</span><span>RX/TX</span></div>
+        <canvas id="wave" width="300" height="95"></canvas>
+      </div>
+
+      <div class="chamfer" style="flex:1">
+        <div class="panel-title"><span>GLOBAL NODE MAP</span><span>SCHEMATIC</span></div>
+        <svg viewBox="0 0 300 110" width="100%" height="110">
+          <rect x="0" y="0" width="300" height="110" fill="none" stroke="rgba(0,240,255,0.15)"/>
+          <path d="M25,35 L65,25 L80,50 L50,65 Z M120,25 L175,20 L195,55 L140,65 Z M210,30 L265,35 L255,75 L215,65 Z"
+                fill="rgba(0,119,255,0.22)" stroke="#00F0FF" stroke-width="1"/>
+          <circle cx="165" cy="48" r="3" fill="#FFB000"/>
+          <circle cx="60" cy="42" r="2.5" fill="#00F0FF"/>
+          <circle cx="240" cy="50" r="2.5" fill="#FF2A2A"/>
+          <line x1="165" y1="48" x2="60" y2="42" stroke="rgba(0,240,255,0.45)" stroke-dasharray="3 3"/>
+          <line x1="165" y1="48" x2="240" y2="50" stroke="rgba(255,176,0,0.45)" stroke-dasharray="3 3"/>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <footer class="chamfer footer">
+    <span>STAR-TELEM C DAEMON: ACTIVE</span>
+    <span id="status-msg">AWAITING COMMAND, DIWAKAR</span>
+  </footer>
+
+<script>
+const rxHist = Array(40).fill(0);
+const canvas = document.getElementById("wave");
+const ctx = canvas.getContext("2d");
+
+function drawWave() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#00F0FF";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  const maxVal = Math.max(10, ...rxHist);
+  rxHist.forEach((v, i) => {
+    const x = (i / (rxHist.length - 1)) * canvas.width;
+    const y = canvas.height - (v / maxVal) * (canvas.height - 10) - 4;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+async function pollTelemetry() {
+  try {
+    const r = await fetch("/api/telemetry");
+    const d = await r.json();
+    const cpu = Number(d.cpu_pct || 0);
+    const ramUsed = Number(d.ram_used_mb || 0);
+    const ramTot = Math.max(1, Number(d.ram_total_mb || 1));
+    const ramPct = (ramUsed / ramTot) * 100;
+    const temp = Number(d.temp_c || 0);
+
+    document.getElementById("cpu-val").textContent = cpu.toFixed(1) + "%";
+    document.getElementById("core-cpu").textContent = Math.round(cpu) + "%";
+    document.getElementById("cpu-bar").style.width = Math.min(100, cpu) + "%";
+
+    document.getElementById("ram-val").textContent = `${ramUsed} / ${ramTot} MB`;
+    document.getElementById("ram-bar").style.width = Math.min(100, ramPct) + "%";
+
+    document.getElementById("temp-val").textContent = temp.toFixed(1) + " °C";
+    document.getElementById("temp-bar").style.width = Math.min(100, temp) + "%";
+
+    document.getElementById("sock-val").textContent = d.tcp_sockets ?? 0;
+    document.getElementById("rx-val").textContent = (d.rx_kbps ?? 0) + " KB/s";
+    document.getElementById("tx-val").textContent = (d.tx_kbps ?? 0) + " KB/s";
+
+    rxHist.push(Number(d.rx_kbps || 0) + Number(d.tx_kbps || 0));
+    if (rxHist.length > 40) rxHist.shift();
+    drawWave();
+  } catch (_) {}
+}
+
+async function trigger(action) {
+  document.getElementById("status-msg").textContent = "EXECUTING: " + action.toUpperCase();
+  await fetch("/api/action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action })
+  });
+}
+
+function tickClock() {
+  const now = new Date();
+  document.getElementById("clock-time").textContent = now.toTimeString().slice(0, 8);
+  document.getElementById("clock-date").textContent = now.toDateString().toUpperCase();
+}
+
+setInterval(pollTelemetry, 1000);
+setInterval(tickClock, 1000);
+tickClock();
+pollTelemetry();
+</script>
+</body>
+</html>

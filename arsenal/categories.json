@@ -1,0 +1,28 @@
+{
+  "categories": [
+    {
+      "id": "recon_osint",
+      "label": "OSINT & RECON",
+      "accent": "#00F0FF",
+      "tools": ["nmap", "masscan", "amass", "theharvester", "sherlock", "maltego"]
+    },
+    {
+      "id": "pentest_web",
+      "label": "WEB & EXPLOITATION",
+      "accent": "#0077FF",
+      "tools": ["burpsuite", "sqlmap", "ffuf", "nuclei", "metasploit"]
+    },
+    {
+      "id": "wireless",
+      "label": "WIRELESS & RF",
+      "accent": "#FFB000",
+      "tools": ["aircrack-ng", "wifite", "kismet", "bettercap", "hcxdumptool"]
+    },
+    {
+      "id": "reverse_forensics",
+      "label": "RE & FORENSICS",
+      "accent": "#FF2A2A",
+      "tools": ["ghidra", "radare2", "gdb", "volatility3", "binwalk", "wireshark-qt"]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "colors": {
+    "r": 0,
+    "g": 240,
+    "b": 255,
+    "black": "#050A0E",
+    "light_black": "#0A141D",
+    "grey": "#13293D",
+    "red": "#FF2A2A",
+    "yellow": "#FFB000"
+  },
+  "cssvars": {
+    "font_main": "JetBrainsMono Nerd Font",
+    "font_main_light": "JetBrainsMono Nerd Font"
+  },
+  "terminal": {
+    "fontFamily": "JetBrainsMono Nerd Font",
+    "cursorStyle": "block",
+    "foreground": "#00F0FF",
+    "background": "#050A0E",
+    "cursor": "#00F0FF",
+    "cursorAccent": "#050A0E",
+    "selection": "rgba(0, 240, 255, 0.25)"
+  },
+  "globe": {
+    "base": "#050A0E",
+    "marker": "#00F0FF",
+    "pin": "#FFB000",
+    "satellite": "#0077FF"
+  }
+}

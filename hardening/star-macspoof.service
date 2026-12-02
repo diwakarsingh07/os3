@@ -1,0 +1,12 @@
+[Unit]
+Description=Star OS Boot MAC Address Randomizer
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/star-macspoof.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

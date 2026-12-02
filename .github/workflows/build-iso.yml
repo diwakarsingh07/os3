@@ -1,0 +1,35 @@
+name: Build Star OS ISO
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    container:
+      image: kalilinux/kali-rolling
+      options: --privileged
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install live-build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            live-build debootstrap gcc libc6-dev sudo ca-certificates
+
+      - name: Build Star OS ISO
+        run: |
+          bash build-iso.sh
+          mv iso-build/live-image-amd64.hybrid.iso star-os-amd64.iso
+
+      - name: Upload Star OS ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: star-os-amd64-iso
+          path: star-os-amd64.iso
+          retention-days: 7
